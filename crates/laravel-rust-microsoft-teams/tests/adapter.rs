@@ -7,10 +7,10 @@ use std::time::Duration;
 use laravel::notification::{self, Channel, Notification, ToChannel};
 use laravel::{Application, config::Env, foundation::ApplicationBuilder};
 use laravel_rust_microsoft_teams::{
-    ConfigError, Error, MAX_RESPONSE_BYTES, MicrosoftTeams, MicrosoftTeamsAdaptiveCard as Card,
-    MicrosoftTeamsChannel, MicrosoftTeamsConfig, MicrosoftTeamsDelivery, MicrosoftTeamsRoute,
-    MicrosoftTeamsServiceProvider, MicrosoftTeamsTarget, MicrosoftTeamsTransport, TextBlock,
-    WITHHELD_DESCRIPTION, WebhookUrl, testing,
+    ConfigError, DEFAULT_TEAMS_ALLOWED_HOSTS, Error, MAX_RESPONSE_BYTES, MicrosoftTeams,
+    MicrosoftTeamsAdaptiveCard as Card, MicrosoftTeamsChannel, MicrosoftTeamsConfig, MicrosoftTeamsDelivery,
+    MicrosoftTeamsRoute, MicrosoftTeamsServiceProvider, MicrosoftTeamsTarget, MicrosoftTeamsTransport,
+    TextBlock, WITHHELD_DESCRIPTION, WebhookUrl, testing,
 };
 use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
@@ -459,6 +459,53 @@ async fn framework_notification_fake_omits_explicit_credentials_from_summaries()
         assert!(!format!("{:?}", recorded).contains(SECRET));
         let message = recorded[0].message::<MicrosoftTeamsChannel>().unwrap();
         assert!(!format!("{message:?}").contains(SECRET));
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn transport_suppresses_retry_after_when_mixed_with_non_utf8_header() {
+    let mut raw = b"HTTP/1.1 429 Too Many Requests\r\nRetry-After: 5\r\nRetry-After: ".to_vec();
+    raw.push(0xff);
+    raw.extend_from_slice(b"\r\nContent-Length: 17\r\nConnection: close\r\n\r\nToo Many Requests");
+
+    let (webhook, server) = mock(raw).await;
+    let app = app("testing", &[]).try_create().unwrap();
+    let error = app
+        .resolve::<MicrosoftTeams>()
+        .await
+        .send_to(&webhook, &Card::create())
+        .await
+        .unwrap_err();
+    assert_eq!(
+        error.downcast_ref::<Error>(),
+        Some(&Error::Http {
+            status: 429,
+            description: "Too Many Requests".to_owned(),
+            retry_after: None,
+        })
+    );
+    server.await.unwrap();
+}
+
+#[tokio::test]
+async fn default_allowed_hosts_round_trip_through_config() {
+    let app = app("testing", &[])
+        .with_config(|config, _| {
+            config.section_mut::<MicrosoftTeamsConfig>().allowed_hosts = DEFAULT_TEAMS_ALLOWED_HOSTS
+                .iter()
+                .map(ToString::to_string)
+                .collect();
+        })
+        .try_create()
+        .unwrap();
+    app.boot().await.unwrap();
+    app.scope(async || {
+        let parsed = laravel::config()
+            .section::<MicrosoftTeamsConfig>()
+            .allowed_host_patterns()
+            .unwrap();
+        assert_eq!(parsed, DEFAULT_TEAMS_ALLOWED_HOSTS.to_vec());
     })
     .await;
 }

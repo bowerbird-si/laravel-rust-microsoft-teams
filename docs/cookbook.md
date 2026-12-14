@@ -141,7 +141,7 @@ fn build_optional_card(should_notify: bool) -> MicrosoftTeamsDelivery {
 
 ```rust
 use laravel_rust_microsoft_teams_core::{
-    Client, DEFAULT_TEAMS_ALLOWED_HOSTS, HostPattern, HttpRequest, HttpResponse,
+    Client, DEFAULT_TEAMS_ALLOWED_HOSTS, HttpRequest, HttpResponse,
     MicrosoftTeamsAdaptiveCard, TextBlock, Transport, TransportError, WebhookUrl,
 };
 
@@ -158,11 +158,7 @@ impl Transport for NoopTransport {
 }
 
 async fn send_standalone() -> Result<(), laravel_rust_microsoft_teams_core::Error> {
-    let allowed: Vec<HostPattern> = DEFAULT_TEAMS_ALLOWED_HOSTS
-        .iter()
-        .map(|pattern| HostPattern::parse(pattern))
-        .collect::<Result<_, _>>()?;
-    let client = Client::new(NoopTransport).with_allowed_hosts(allowed);
+    let client = Client::new(NoopTransport).with_allowed_hosts(DEFAULT_TEAMS_ALLOWED_HOSTS.to_vec());
     let webhook = WebhookUrl::parse(
         "https://prod.logic.azure.com/workflows/synthetic/triggers/manual/paths/invoke?sig=synthetic",
     )?;

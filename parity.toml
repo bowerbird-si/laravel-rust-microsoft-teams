@@ -172,13 +172,23 @@ tests = [
   "conformance/fixtures/card.json#card:actions:open-url-all-options",
 ]
 
+[[ability]]
+id = "card.custom_elements"
+upstream = "Untyped custom objects with toArray() passed to content(), actions(), and FactSet::setFacts()"
+status = "diverged"
+core = false
+reason = "Rust accepts typed `ContentBlock`, `Action`, and `Fact` values instead of duck-typed objects providing `toArray()`, preserving compile-time payload shape."
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+]
+
 # ------------------------------------------------------------------------------
 # Webhook HTTP client (MicrosoftTeams) and errors (CouldNotSendNotification)
 # ------------------------------------------------------------------------------
 
 [[ability]]
 id = "client.send"
-upstream = "MicrosoftTeams::send($url, $data) (POST JSON payload to webhook URL, accepts 2xx)"
+upstream = "MicrosoftTeams::send($url, $data) (POST JSON payload to webhook URL, compares 2xx status and body)"
 status = "covered"
 core = true
 tests = [
@@ -189,7 +199,7 @@ tests = [
 
 [[ability]]
 id = "client.missing_webhook_url"
-upstream = "CouldNotSendNotification::microsoftTeamsWebhookUrlMissing() when webhook URL is empty"
+upstream = "CouldNotSendNotification::microsoftTeamsWebhookUrlMissing() when webhook URL is empty (asserts Error::WebhookUrlMissing)"
 status = "covered"
 core = true
 tests = [
@@ -199,7 +209,7 @@ tests = [
 
 [[ability]]
 id = "client.http_error"
-upstream = "CouldNotSendNotification::microsoftTeamsRespondedWithAnError() on 4xx/5xx responses"
+upstream = "CouldNotSendNotification::microsoftTeamsRespondedWithAnError() on 4xx/5xx responses (asserts HTTP status, filtered description, and Retry-After)"
 status = "covered"
 core = true
 tests = [
@@ -213,7 +223,7 @@ tests = [
 
 [[ability]]
 id = "client.communication_error"
-upstream = "CouldNotSendNotification::couldNotCommunicateWithMicrosoftTeams() on transport failures"
+upstream = "CouldNotSendNotification::couldNotCommunicateWithMicrosoftTeams() on transport failures (asserts Error::Communication with allowlisted text)"
 status = "covered"
 core = true
 tests = [
@@ -222,13 +232,25 @@ tests = [
   "conformance/fixtures/client.json#client:error:communication-unexpected",
 ]
 
+[[ability]]
+id = "client.redirect_and_error_filtering"
+upstream = "PHP passes through terminal 3xx responses and embeds raw HTTP exception text in CouldNotSendNotification"
+status = "diverged"
+core = false
+reason = "Rust rejects 3xx responses with `Error::Communication` (redirects disabled to protect bearer webhook URLs), enforces a 1 MiB response cap, and filters peer and transport error messages through a fixed allowlist (`WITHHELD_DESCRIPTION`) instead of forwarding raw exception text."
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/security.rs::client_rejects_redirects_and_oversize_responses",
+  "crates/laravel-rust-microsoft-teams-core/tests/security.rs::client_filters_diagnostics_and_ambiguous_retry_headers",
+  "crates/laravel-rust-microsoft-teams/tests/adapter.rs::transport_rejects_redirect_without_following",
+]
+
 # ------------------------------------------------------------------------------
 # Notification channel and service provider
 # ------------------------------------------------------------------------------
 
 [[ability]]
 id = "channel.send_from_notifiable"
-upstream = "MicrosoftTeamsChannel::send() resolving webhook URL from notifiable routeNotificationFor('microsoftTeams')"
+upstream = "MicrosoftTeamsChannel::send() resolving webhook URL from notifiable route"
 status = "covered"
 core = true
 tests = [
@@ -238,7 +260,7 @@ tests = [
 
 [[ability]]
 id = "channel.send_from_card_to"
-upstream = "MicrosoftTeamsChannel::send() using card to($url) when notifiable omits route or taking precedence over notifiable route"
+upstream = "MicrosoftTeamsChannel::send() using card to($url) via FromCard marker or taking precedence over notifiable route"
 status = "covered"
 core = true
 tests = [
@@ -268,8 +290,18 @@ tests = [
 ]
 
 [[ability]]
+id = "channel.framework_routing"
+upstream = "PHP builds the card before calling routeNotificationFor('microsoftTeams', $notification) lazily and returns ResponseInterface|null"
+status = "diverged"
+core = false
+reason = "Laravel for Rust resolves `Receives<MicrosoftTeamsChannel>::route()` before building the card without a notification parameter (card-only delivery uses `Some(MicrosoftTeamsRoute::FromCard)`), and `MicrosoftTeamsChannel::send()` returns `laravel::Result<()>` instead of an HTTP response."
+tests = [
+  "crates/laravel-rust-microsoft-teams/tests/adapter.rs::channel_matches_php_fixtures",
+]
+
+[[ability]]
 id = "provider.registration"
-upstream = "MicrosoftTeamsServiceProvider registering the 'microsoftTeams' channel, MicrosoftTeams service, and webhook config"
+upstream = "MicrosoftTeamsServiceProvider registers the 'microsoftTeams' channel and binds the MicrosoftTeams client"
 status = "covered"
 core = true
 tests = [

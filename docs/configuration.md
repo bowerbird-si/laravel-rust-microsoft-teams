@@ -42,7 +42,7 @@ let _builder = Application::configure()
         );
         teams.allowed_hosts = DEFAULT_TEAMS_ALLOWED_HOSTS
             .iter()
-            .map(|pattern| (*pattern).to_owned())
+            .map(ToString::to_string)
             .collect();
         teams.timeout = Duration::from_secs(15).into();
         teams.connect_timeout = Duration::from_secs(5).into();

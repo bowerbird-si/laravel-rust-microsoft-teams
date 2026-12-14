@@ -204,6 +204,16 @@ impl HostPattern {
     }
 }
 
+impl fmt::Display for HostPattern {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.wildcard {
+            write!(f, "*.{}", self.host)
+        } else {
+            f.write_str(&self.host)
+        }
+    }
+}
+
 /// Opt-in Microsoft host patterns for PHP's `MicrosoftTeams::send()` equivalent.
 ///
 /// Pass `DEFAULT_TEAMS_ALLOWED_HOSTS.to_vec()` to [`crate::Client::with_allowed_hosts`].

@@ -70,7 +70,16 @@ impl Transport for MicrosoftTeamsTransport {
         let headers = response
             .headers()
             .iter()
-            .filter_map(|(name, value)| Some((name.as_str().to_owned(), value.to_str().ok()?.to_owned())))
+            .filter_map(|(name, value)| {
+                let header_name = name.as_str();
+                match value.to_str() {
+                    Ok(text) => Some((header_name.to_owned(), text.to_owned())),
+                    Err(_) if header_name.eq_ignore_ascii_case("retry-after") => {
+                        Some((header_name.to_owned(), String::new()))
+                    }
+                    Err(_) => None,
+                }
+            })
             .collect();
 
         let mut body = Vec::new();
