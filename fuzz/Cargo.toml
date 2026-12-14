@@ -1,0 +1,26 @@
+[package]
+name = "laravel-rust-microsoft-teams-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+laravel-rust-microsoft-teams-core = { path = "../crates/laravel-rust-microsoft-teams-core" }
+
+[[bin]]
+name = "webhook_url_and_hosts"
+path = "fuzz_targets/webhook_url_and_hosts.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "reply_and_redact"
+path = "fuzz_targets/reply_and_redact.rs"
+test = false
+doc = false
+bench = false

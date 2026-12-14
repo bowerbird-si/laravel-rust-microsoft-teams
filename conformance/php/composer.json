@@ -5,9 +5,11 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "guzzlehttp/guzzle": "^7.9",
         "laravel-notification-channels/microsoft-teams": "v2.2.2"
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "platform-check": false
     }
 }

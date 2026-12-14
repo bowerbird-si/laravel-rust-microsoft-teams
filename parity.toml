@@ -5,37 +5,253 @@ schema = 1
 [upstream]
 package = "laravel-notification-channels/microsoft-teams"
 version = "2.2.2"
-commit = "ded5e6d8a2666d322ace54a5a2f4c33a07e491ab"     # the full commit SHA of that release
+commit = "ded5e6d8a2666d322ace54a5a2f4c33a07e491ab"
 license = "MIT"
 url = "https://github.com/laravel-notification-channels/microsoft-teams"
 
 [environment]
 # The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
+image = "dunglas/frankenphp:1.13.1-php8.5-bookworm@sha256:0e36938ef0ec00d872c1cbadecf3fdcea15e445b9d86e0f2fc8ab07ed17686de"
+php = "8.5"
 
 [environment.packages]
-"laravel-notification-channels/microsoft-teams" = "v2.2.2"
+"guzzlehttp/guzzle" = "7.18.0"
+"illuminate/http" = "13.46.0"
+"illuminate/notifications" = "13.46.0"
+"illuminate/support" = "13.46.0"
+"laravel-notification-channels/microsoft-teams" = "2.2.2"
 
 [regenerate]
-setup = "install-php-extensions @composer >/dev/null"
+setup = "install-php-extensions @composer mbstring >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 37
 source = "self"
 
 [parity]
 level = "partial"
 verified = 2026-12-14
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# ------------------------------------------------------------------------------
+# Adaptive Card builder (MicrosoftTeamsAdaptiveCard)
+# ------------------------------------------------------------------------------
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of laravel-notification-channels/microsoft-teams"
+id = "card.create"
+upstream = "MicrosoftTeamsAdaptiveCard::create() and constructor default Adaptive Card 1.5 payload"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:create:default",
+]
+
+[[ability]]
+id = "card.title"
+upstream = "MicrosoftTeamsAdaptiveCard::title($title) (sets body[0] heading TextBlock, overwriting index 0)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:title:basic",
+  "conformance/fixtures/card.json#card:title:overwrite",
+  "conformance/fixtures/card.json#card:title:after-content-overwrites-index-zero",
+]
+
+[[ability]]
+id = "card.to"
+upstream = "MicrosoftTeamsAdaptiveCard::to($webhookUrl), getWebhookUrl(), toNotGiven(), and missing-URL error"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:to:valid",
+  "conformance/fixtures/card.json#card:to:not-given-default",
+  "conformance/fixtures/card.json#card:to:empty-throws",
+  "conformance/fixtures/card.json#card:to:null-throws",
+]
+
+[[ability]]
+id = "card.full_width"
+upstream = "MicrosoftTeamsAdaptiveCard::fullWidth() (sets content.msteams.width = 'Full')"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:full-width",
+]
+
+[[ability]]
+id = "card.content"
+upstream = "MicrosoftTeamsAdaptiveCard::content(array $contentBlocks) (appends blocks to body)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:content:append-multiple-calls",
+]
+
+[[ability]]
+id = "card.actions"
+upstream = "MicrosoftTeamsAdaptiveCard::actions(array $actions) (appends actions to actions)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:actions:append-multiple-calls",
+]
+
+[[ability]]
+id = "card.to_array"
+upstream = "MicrosoftTeamsAdaptiveCard::toArray() (full Teams message attachment JSON envelope)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:full:combined-card",
+]
+
+# ------------------------------------------------------------------------------
+# Content blocks and actions
+# ------------------------------------------------------------------------------
+
+[[ability]]
+id = "block.text_block"
+upstream = "ContentBlocks\\TextBlock::create(), all 12 property setters, wrap=true default, and toArray()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:content:text-block-empty-defaults",
+  "conformance/fixtures/card.json#card:content:text-blocks-defaults",
+  "conformance/fixtures/card.json#card:content:text-block-all-options",
+]
+
+[[ability]]
+id = "block.icon"
+upstream = "ContentBlocks\\Icon::create(), all 7 property setters, and toArray()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:content:icon-minimal",
+  "conformance/fixtures/card.json#card:content:icon-all-options",
+]
+
+[[ability]]
+id = "block.fact"
+upstream = "ContentBlocks\\Fact::create(), setTitle(), setValue(), and toArray()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:content:fact-minimal",
+]
+
+[[ability]]
+id = "block.fact_set"
+upstream = "ContentBlocks\\FactSet::create(), setSpacing(), setSeparator(), setFacts(), and toArray()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:content:fact-set-empty",
+  "conformance/fixtures/card.json#card:content:fact-set-all-options",
+]
+
+[[ability]]
+id = "action.open_url"
+upstream = "Actions\\ActionOpenUrl::create(), setTitle(), setMode(), setStyle(), setUrl(), and toArray()"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::cards_match_php",
+  "conformance/fixtures/card.json#card:actions:open-url-minimal",
+  "conformance/fixtures/card.json#card:actions:open-url-all-options",
+]
+
+# ------------------------------------------------------------------------------
+# Webhook HTTP client (MicrosoftTeams) and errors (CouldNotSendNotification)
+# ------------------------------------------------------------------------------
+
+[[ability]]
+id = "client.send"
+upstream = "MicrosoftTeams::send($url, $data) (POST JSON payload to webhook URL, accepts 2xx)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::client_matches_php",
+  "conformance/fixtures/client.json#client:send:basic-200",
+  "conformance/fixtures/client.json#client:send:accepted-202",
+]
+
+[[ability]]
+id = "client.missing_webhook_url"
+upstream = "CouldNotSendNotification::microsoftTeamsWebhookUrlMissing() when webhook URL is empty"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::client_matches_php",
+  "conformance/fixtures/client.json#client:error:missing-webhook-url",
+]
+
+[[ability]]
+id = "client.http_error"
+upstream = "CouldNotSendNotification::microsoftTeamsRespondedWithAnError() on 4xx/5xx responses"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::client_matches_php",
+  "conformance/fixtures/client.json#client:error:http-400-bad-request",
+  "conformance/fixtures/client.json#client:error:http-401-unauthorized",
+  "conformance/fixtures/client.json#client:error:http-404-not-found",
+  "conformance/fixtures/client.json#client:error:http-429-rate-limited",
+  "conformance/fixtures/client.json#client:error:http-500-server-error",
+]
+
+[[ability]]
+id = "client.communication_error"
+upstream = "CouldNotSendNotification::couldNotCommunicateWithMicrosoftTeams() on transport failures"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams-core/tests/conformance.rs::client_matches_php",
+  "conformance/fixtures/client.json#client:error:communication-connect",
+  "conformance/fixtures/client.json#client:error:communication-unexpected",
+]
+
+# ------------------------------------------------------------------------------
+# Notification channel and service provider
+# ------------------------------------------------------------------------------
+
+[[ability]]
+id = "channel.send_from_notifiable"
+upstream = "MicrosoftTeamsChannel::send() resolving webhook URL from notifiable routeNotificationFor('microsoftTeams')"
+status = "planned"
+core = true
+
+[[ability]]
+id = "channel.send_from_card_to"
+upstream = "MicrosoftTeamsChannel::send() using card to($url) when notifiable omits route or taking precedence over notifiable route"
+status = "planned"
+core = true
+
+[[ability]]
+id = "channel.missing_webhook_url"
+upstream = "MicrosoftTeamsChannel::send() failing when neither card nor notifiable provides a webhook URL"
+status = "planned"
+core = true
+
+[[ability]]
+id = "channel.skip_non_card"
+upstream = "MicrosoftTeamsChannel::send() returning without HTTP call when notification yields no Adaptive Card"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider.registration"
+upstream = "MicrosoftTeamsServiceProvider registering the 'microsoftTeams' channel, MicrosoftTeams service, and webhook config"
 status = "planned"
 core = true
