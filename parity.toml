@@ -291,17 +291,18 @@ tests = [
 
 [[ability]]
 id = "channel.framework_routing"
-upstream = "PHP builds the card before calling routeNotificationFor('microsoftTeams', $notification) lazily and returns ResponseInterface|null"
+upstream = "PHP builds the card before calling routeNotificationFor('microsoftTeams', $notification) lazily, registers the channel via Notification::extend with a contextual client binding, and returns ResponseInterface|null"
 status = "diverged"
 core = false
-reason = "Laravel for Rust resolves `Receives<MicrosoftTeamsChannel>::route()` before building the card without a notification parameter (card-only delivery uses `Some(MicrosoftTeamsRoute::FromCard)`), and `MicrosoftTeamsChannel::send()` returns `laravel::Result<()>` instead of an HTTP response."
+reason = "Laravel for Rust declares the `microsoftTeams` channel name via `#[notification::channel]`, binds `MicrosoftTeams` as a container singleton (instead of PHP's contextual binding and `Notification::extend`), resolves `Receives<MicrosoftTeamsChannel>::route()` before card construction without a notification parameter (requiring `Some(MicrosoftTeamsRoute::FromCard)` for card-only delivery), and returns `laravel::Result<()>` instead of an HTTP response."
 tests = [
   "crates/laravel-rust-microsoft-teams/tests/adapter.rs::channel_matches_php_fixtures",
+  "crates/laravel-rust-microsoft-teams/tests/adapter.rs::provider_registers_service_and_allows_missing_default_in_production",
 ]
 
 [[ability]]
 id = "provider.registration"
-upstream = "MicrosoftTeamsServiceProvider registers the 'microsoftTeams' channel and binds the MicrosoftTeams client"
+upstream = "Resolving the MicrosoftTeams service singleton and sending through the typed 'microsoftTeams' channel"
 status = "covered"
 core = true
 tests = [

@@ -40,10 +40,14 @@ let _builder = Application::configure()
             "alerts".into(),
             "https://webhook.example.test/workflows/alerts?sig=synthetic".into(),
         );
-        teams.allowed_hosts = DEFAULT_TEAMS_ALLOWED_HOSTS
+        // Restrict destinations to your allowlisted hosts (for live Teams/Power Automate
+        // webhooks, use `DEFAULT_TEAMS_ALLOWED_HOSTS.iter().map(ToString::to_string).collect()`).
+        let mut allowed: Vec<String> = DEFAULT_TEAMS_ALLOWED_HOSTS
             .iter()
             .map(ToString::to_string)
             .collect();
+        allowed.push("webhook.example.test".into());
+        teams.allowed_hosts = allowed;
         teams.timeout = Duration::from_secs(15).into();
         teams.connect_timeout = Duration::from_secs(5).into();
     });
@@ -63,7 +67,7 @@ When `allowed_hosts` is non-empty, every outbound send checks the parsed host be
 
 ## Boot validation
 
-`MicrosoftTeamsServiceProvider::boot()` calls `MicrosoftTeamsConfig::validate()` and `MicrosoftTeams::check()`.
+`MicrosoftTeamsServiceProvider::boot()` resolves `MicrosoftTeams` (which parses and validates the configured webhooks, host patterns, and timeouts during service construction) and calls `MicrosoftTeams::check()`.
 
 - An absent `TEAMS_WEBHOOK_URL` is allowed at boot because notifications may route via named webhooks, notifiable routes, or `card.to(...)`.
 - Invalid configured URLs (`ConfigError::DefaultWebhook`, `ConfigError::NamedWebhook`), invalid host patterns (`ConfigError::AllowedHosts`), or zero timeouts (`ConfigError::Timeout`) fail application boot with fixed error messages that never print URL values.

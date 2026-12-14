@@ -14,14 +14,14 @@ Add the crate to `Cargo.toml`:
 
 ```toml
 [dependencies]
-laravel-rust-microsoft-teams = { git = "https://github.com/bowerbird-si/laravel-rust-microsoft-teams" }
+laravel-rust-microsoft-teams = "0.1"
 ```
 
 For framework-free Adaptive Card building and webhook transport:
 
 ```toml
 [dependencies]
-laravel-rust-microsoft-teams-core = { git = "https://github.com/bowerbird-si/laravel-rust-microsoft-teams" }
+laravel-rust-microsoft-teams-core = "0.1"
 ```
 
 ## Register the service provider

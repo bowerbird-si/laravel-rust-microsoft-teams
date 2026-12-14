@@ -1,7 +1,7 @@
 # laravel-rust-microsoft-teams
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-microsoft-teams/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-microsoft-teams/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-microsoft-teams/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2037%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-microsoft-teams/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-microsoft-teams/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-microsoft-teams?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-microsoft-teams) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-microsoft-teams?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-microsoft-teams) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2037%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Rust port of [`laravel-notification-channels/microsoft-teams`](https://github.com/laravel-notification-channels/microsoft-teams): Microsoft Teams notification channel using Adaptive Cards over incoming webhooks.
@@ -9,15 +9,13 @@ Rust port of [`laravel-notification-channels/microsoft-teams`](https://github.co
 It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
 that PHP itself generates.
 
-**Status:** in development, not released yet.
-
 ## Quick start
 
 ```toml
 [dependencies]
 laravel-rust = { version = "0.3", default-features = false }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-laravel-rust-microsoft-teams = { git = "https://github.com/bowerbird-si/laravel-rust-microsoft-teams" }
+laravel-rust-microsoft-teams = "0.1"
 ```
 
 ```rust

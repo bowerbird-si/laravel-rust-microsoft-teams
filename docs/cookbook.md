@@ -171,4 +171,4 @@ async fn send_standalone() -> Result<(), laravel_rust_microsoft_teams_core::Erro
 }
 ```
 
-**How it works and pitfalls:** `Client::send()` accepts any 2xx response (including `200 OK` from legacy connectors and `202 Accepted` from Power Automate Workflows), rejects 3xx redirects without following them, enforces `MAX_RESPONSE_BYTES` (1 MiB), and maps 4xx/5xx responses to `Error::Http`.
+**How it works and pitfalls:** `Client::send()` accepts any 2xx response (including `200 OK` from legacy connectors and `202 Accepted` from Power Automate Workflows), turns 3xx responses into `Error::Communication`, enforces `MAX_RESPONSE_BYTES` (1 MiB), and maps 4xx/5xx responses to `Error::Http` with allowlisted peer diagnostics. Custom `Transport` implementations remain responsible for disabling HTTP redirect following and streaming caps on the wire.
