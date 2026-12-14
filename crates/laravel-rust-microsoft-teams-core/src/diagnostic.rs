@@ -28,6 +28,8 @@ const TRANSPORT_MESSAGES: &[&str] = &[
     "Connection timed out",
     "Request timed out",
     "Unexpected transport failure",
+    "Connection to Microsoft Teams failed",
+    "Failed reading Microsoft Teams response body",
 ];
 
 /// Filters the diagnostic from PHP's `microsoftTeamsRespondedWithAnError()` equivalent.

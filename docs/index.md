@@ -4,6 +4,13 @@ Rust port of [`laravel-notification-channels/microsoft-teams`](https://github.co
 
 | If you want to… | Read |
 | --- | --- |
-| Install the package and use it for the first time | [Getting started](getting-started.md) |
-| Find the Rust equivalent of a PHP call | [Migrating from PHP](migrating-from-php.md) |
+| Install the package and send your first Adaptive Card | [Getting started](getting-started.md) |
+| Build Adaptive Cards with TextBlock, Icon, FactSet, and ActionOpenUrl | [Adaptive Cards](adaptive-cards.md) |
+| Configure default webhooks, named webhooks, host allowlists, and timeouts | [Configuration](configuration.md) |
+| Follow end-to-end patterns for channel routing, named webhooks, and queued delivery | [Cookbook](cookbook.md) |
+| Intercept Teams notifications and script failures in tests | [Testing](testing.md) |
+| Move code from `laravel-notification-channels/microsoft-teams` in PHP | [Migrating from PHP](migrating-from-php.md) |
+| Diagnose webhook validation, HTTP, and configuration errors | [Troubleshooting](troubleshooting.md) |
+| Review bearer webhook handling, SSRF controls, and trust boundaries | [Security](security.md) |
+
 Community package, not affiliated with Laravel.

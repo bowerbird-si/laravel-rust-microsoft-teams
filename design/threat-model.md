@@ -52,3 +52,30 @@ The PHP fixtures cover the wire payload and HTTP outcomes. Security tests exerci
 host matching, diagnostic redaction, redirects, response bounds, and retry hints. The
 `webhook_url_and_hosts` and `reply_and_redact` fuzz targets exercise URL and host parsing,
 diagnostic classification, and retry parsing without network calls.
+
+## Laravel adapter
+
+- The adapter owns dedicated HTTP clients with TLS verification, redirects and automatic
+  retries disabled, and connection and total request timeouts. Numeric loopback HTTP uses a
+  separate client with proxies disabled. The transport stops reading when the response crosses
+  1 MiB and discards redirect bodies. Transport errors map to fixed local diagnostics before
+  reaching the core.
+- The provider checks configured default and named URLs, allowlist syntax, and nonzero timeouts
+  during boot. A default URL is optional in every environment. The primary environment key is
+  `TEAMS_WEBHOOK_URL`, with `MICROSOFT_TEAMS_WEBHOOK_URL` as fallback. Both are read as strings
+  so typed environment parsing cannot echo the URL. Configuration debug output exposes only
+  the presence of a default URL, named profile keys, the host-pattern count, and timeouts.
+  Keep profile names free of credentials. The service and its client enforce a nonempty
+  `TEAMS_ALLOWED_HOSTS` at send time, including on card overrides.
+- The channel uses the card destination first, then the notifiable route. A route may supply a
+  validated URL or refer to a named or default configuration entry. A message without a card
+  returns before resolving the service. Immediate delivery can carry an explicit URL in memory.
+  Route and message serialization refuse to encode explicit bearer URLs. Use a named or
+  default route and omit the card URL when queueing. The framework notification fake cannot
+  distinguish explicit routes by serialized URL. Use the adapter fake for destination assertions.
+- The adapter fake for an application requires `APP_ENV=testing`. The explicit service-level
+  fake is available for tests that construct their own service. The guard restores delivery
+  when dropped, and the live client accessor always uses the transport. Fake records contain
+  the card payload and a private, zeroizing destination that is comparable through
+  `WebhookUrl` equality. Debug output omits URLs, payloads, and scripted errors. Treat
+  caller-provided payload content and scripted errors as test data.

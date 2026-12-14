@@ -31,7 +31,7 @@ count = 37
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-14
 
 # ------------------------------------------------------------------------------
@@ -229,29 +229,49 @@ tests = [
 [[ability]]
 id = "channel.send_from_notifiable"
 upstream = "MicrosoftTeamsChannel::send() resolving webhook URL from notifiable routeNotificationFor('microsoftTeams')"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams/tests/adapter.rs::channel_matches_php_fixtures",
+  "conformance/fixtures/channel.json#channel:send:from-notifiable-route",
+]
 
 [[ability]]
 id = "channel.send_from_card_to"
 upstream = "MicrosoftTeamsChannel::send() using card to($url) when notifiable omits route or taking precedence over notifiable route"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams/tests/adapter.rs::channel_matches_php_fixtures",
+  "conformance/fixtures/channel.json#channel:send:from-card-to",
+  "conformance/fixtures/channel.json#channel:send:card-to-precedence",
+]
 
 [[ability]]
 id = "channel.missing_webhook_url"
 upstream = "MicrosoftTeamsChannel::send() failing when neither card nor notifiable provides a webhook URL"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams/tests/adapter.rs::channel_matches_php_fixtures",
+  "conformance/fixtures/channel.json#channel:error:missing-route-and-card-to",
+]
 
 [[ability]]
 id = "channel.skip_non_card"
 upstream = "MicrosoftTeamsChannel::send() returning without HTTP call when notification yields no Adaptive Card"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-microsoft-teams/tests/adapter.rs::channel_matches_php_fixtures",
+  "conformance/fixtures/channel.json#channel:skip:non-card-return",
+]
 
 [[ability]]
 id = "provider.registration"
 upstream = "MicrosoftTeamsServiceProvider registering the 'microsoftTeams' channel, MicrosoftTeams service, and webhook config"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-microsoft-teams/tests/adapter.rs::provider_registers_service_and_allows_missing_default_in_production",
+]
