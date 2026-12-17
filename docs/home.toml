@@ -1,6 +1,6 @@
 tagline = "Rust port of laravel-notification-channels/microsoft-teams: Microsoft Teams Adaptive Card notification channel"
 lead = "Send Microsoft Teams Adaptive Card 1.5 notifications from Laravel for Rust over incoming webhooks and Power Automate workflows. Includes TextBlock, Icon, FactSet, Fact, and ActionOpenUrl builders, validated zeroizing WebhookUrl handling, opt-in host allowlisting, and testing::fake(), verified against 37 PHP 8.5 fixtures."
-install = 'laravel-rust-microsoft-teams = "0.1"'
+install = 'laravel-rust-microsoft-teams = "0.2"'
 
 [[feature]]
 title = "Adaptive Card 1.5 builder"
@@ -19,7 +19,7 @@ title = "No-redirect HTTP transport"
 text = "Dedicated reqwest transport disables redirects and retries, caps responses at 1 MiB, and bypasses proxies on loopback; Client rejects 3xx responses and filters peer errors."
 
 [[feature]]
-title = "Laravel for Rust 0.3 channel"
+title = "Laravel for Rust 0.4 channel"
 text = "Ships MicrosoftTeamsServiceProvider, MicrosoftTeamsChannel, named and default webhook config, MicrosoftTeamsTarget, and APP_ENV=testing fake assertions."
 
 [[feature]]
