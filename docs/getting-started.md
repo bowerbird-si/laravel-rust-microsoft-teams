@@ -5,7 +5,7 @@ Install `laravel-rust-microsoft-teams`, register `MicrosoftTeamsServiceProvider`
 ## Prerequisites
 
 - Rust 1.99 or newer (edition 2024).
-- A Laravel for Rust 0.4 application (or use `laravel-rust-microsoft-teams-core` standalone without the framework).
+- A Laravel for Rust 0.5 application (or use `laravel-rust-microsoft-teams-core` standalone without the framework).
 - A Microsoft Teams incoming webhook or Power Automate workflow URL for live delivery.
 
 ## Installation
@@ -14,14 +14,14 @@ Add the crate to `Cargo.toml`:
 
 ```toml
 [dependencies]
-laravel-rust-microsoft-teams = "0.2"
+laravel-rust-microsoft-teams = "0.3"
 ```
 
 For framework-free Adaptive Card building and webhook transport:
 
 ```toml
 [dependencies]
-laravel-rust-microsoft-teams-core = "0.2"
+laravel-rust-microsoft-teams-core = "0.3"
 ```
 
 ## Register the service provider
