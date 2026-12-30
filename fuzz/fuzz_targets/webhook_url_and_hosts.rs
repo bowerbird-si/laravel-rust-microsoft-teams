@@ -5,6 +5,24 @@ use laravel_rust_microsoft_teams_core::{
 };
 use libfuzzer_sys::fuzz_target;
 
+fn expected(host: &str, pattern: &HostPattern) -> bool {
+    let host = host.strip_suffix('.').unwrap_or(host);
+    let pattern = pattern.to_string();
+    let Some(domain) = pattern.strip_prefix("*.") else {
+        return host == pattern;
+    };
+    let labels: Vec<_> = host.split('.').collect();
+    let suffix: Vec<_> = domain.split('.').collect();
+    labels.len() > suffix.len()
+        && labels.ends_with(&suffix)
+        && labels.iter().all(|label| {
+            (1..=63).contains(&label.len())
+                && !label.starts_with('-')
+                && !label.ends_with('-')
+                && label.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+        })
+}
+
 fuzz_target!(|data: &[u8]| {
     let input = String::from_utf8_lossy(data);
     let (raw, pattern) = input.split_once('\n').unwrap_or((&input, &input));
@@ -21,9 +39,17 @@ fuzz_target!(|data: &[u8]| {
             {
                 assert!(url.is_loopback());
             }
-            let _ = url.matches_allowed_hosts(DEFAULT_TEAMS_ALLOWED_HOSTS);
+            assert_eq!(
+                url.matches_allowed_hosts(DEFAULT_TEAMS_ALLOWED_HOSTS),
+                DEFAULT_TEAMS_ALLOWED_HOSTS
+                    .iter()
+                    .any(|p| expected(url.host(), p))
+            );
             if let Ok(pattern) = pattern {
-                let _ = url.matches_allowed_hosts(&[pattern]);
+                assert_eq!(
+                    url.matches_allowed_hosts(std::slice::from_ref(&pattern)),
+                    expected(url.host(), &pattern)
+                );
             }
         }
         Err(_) => assert!(!is_loopback_url(raw)),

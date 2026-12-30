@@ -77,7 +77,8 @@ let card = MicrosoftTeamsAdaptiveCard::create()
             .style("Positive")
             .url("https://example.test/accounts/100"),
     )
-    .to("https://webhook.example.test/workflows/synthetic")?;
+    .to("https://webhook.example.test/workflows/synthetic")
+    .expect("valid example webhook");
 ```
 
 ## Wire parity and migration notes

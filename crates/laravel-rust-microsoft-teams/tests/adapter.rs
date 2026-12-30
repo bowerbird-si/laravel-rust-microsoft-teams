@@ -509,3 +509,44 @@ async fn default_allowed_hosts_round_trip_through_config() {
     })
     .await;
 }
+
+#[tokio::test]
+async fn queued_routes_resolve_in_the_delivery_job() {
+    // The sync queue runs the framework's encrypted delivery job inline.
+    let key = "x".repeat(32);
+    let app = app(
+        "testing",
+        &[
+            ("APP_KEY", &key),
+            ("QUEUE_CONNECTION", "sync"),
+            ("TEAMS_WEBHOOK_URL", FALLBACK),
+        ],
+    )
+    .with_config(|config, _| {
+        config
+            .section_mut::<MicrosoftTeamsConfig>()
+            .webhooks
+            .insert("alerts".to_owned(), PRIMARY.to_owned());
+    })
+    .try_create()
+    .unwrap();
+    let fake = testing::fake(&app).await.unwrap();
+    app.scope(async || {
+        for target in [
+            MicrosoftTeamsTarget::named("alerts"),
+            MicrosoftTeamsTarget::default_webhook(),
+        ] {
+            notification::to(&target)
+                .queue(TeamsNotification(Some(Card::create().title("Status"))))
+                .await
+                .unwrap();
+        }
+    })
+    .await;
+    fake.assert_sent_count(2);
+    let records = fake.recorded();
+    assert!(records[0].sent_to(&WebhookUrl::parse(PRIMARY).unwrap()));
+    assert_eq!(records[0].name.as_deref(), Some("alerts"));
+    assert!(records[1].sent_to(&WebhookUrl::parse(FALLBACK).unwrap()));
+    assert!(records[1].name.is_none());
+}

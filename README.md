@@ -110,7 +110,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-microsoft-teams/blo
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-26 tests · 37 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
+27 tests · 37 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
